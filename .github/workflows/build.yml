@@ -30,6 +30,7 @@ jobs:
           npx cap add android
       - name: Landscape, full screen and icon
         run: |
+          sudo apt-get update && sudo apt-get install -y imagemagick
           cd app/android/app/src/main
           sed -i 's#<activity#<activity android:screenOrientation="sensorLandscape"#' AndroidManifest.xml
           cat > java/com/skytrack/game/MainActivity.java <<'JAVA'
