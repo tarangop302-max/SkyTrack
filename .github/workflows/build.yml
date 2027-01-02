@@ -56,7 +56,7 @@ jobs:
             convert "$f" -fill "#0d1230" -colorize 100 \( "$GITHUB_WORKSPACE/icon.png" -resize "$(identify -format '%[fx:int(min(w,h)*0.6)]' "$f")" \) -gravity center -composite "$f"
           done
       - name: Build
-        run: cd app/android && ./gradlew assembleDebug
+        run: mkdir -p ~/.android && echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > ~/.android/debug.keystore && test -s ~/.android/debug.keystore && cd app/android && sed -i "s/versionCode 1$/versionCode $GITHUB_RUN_NUMBER/" app/build.gradle && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v5
         with:
           name: SkyTrack-APK

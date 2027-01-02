@@ -182,7 +182,7 @@ for(const e of document.querySelectorAll('[data-go]'))e.onclick=()=>show(e.datas
 const begin=()=>{if(!ready)return;show('');racing(true);sound();if(muted)ac.suspend()};
 $('start').onclick=$('resume').onclick=begin;
 $('pause').onclick=()=>{racing(false);if(ac)ac.suspend();show('paused')};
-const toLobby=()=>{try{sessionStorage.setItem('toLobby','1')}catch(e){}location.reload()};$('quit').onclick=toLobby;
+function toLobby(){try{sessionStorage.setItem('toLobby','1')}catch(e){}location.reload()}$('quit').onclick=toLobby;
 $('anyway').onclick=()=>$('turn').remove();
 $('snd').onclick=e=>{muted=!muted;e.target.textContent='Sound: '+(muted?'off':'on')};
 $('qual').onclick=e=>{maxPR=maxPR>1?1:1.4;ren.setPixelRatio(Math.min(devicePixelRatio,maxPR));size();e.target.textContent='Resolution: '+(maxPR>1?'high':'low')};
