@@ -52,7 +52,7 @@ body:not(.inrace) .h,body:not(.inrace) #L,body:not(.inrace) #R,body:not(.inrace)
 <footer><button data-go="title">Back</button><button data-go="garage" id="gbtn">Garage</button><span class="grow"></span><button id="start" class="big">PLAY</button></footer></section>
 <section id="garage" hidden><div id="gpanel"><h2>Garage</h2><span id="load">Loading car...</span>
 <div id="pick" class="row"><button>Sport</button><button>Executive</button><button>Limousine</button></div><span>Paint color</span><div id="paint" class="row"></div><button data-go="lobby" class="big">Done</button></div></section>
-<section id="settings" hidden><h2>Settings</h2><button id="snd">Sound: on</button><button id="gfx">PBR: on</button><button id="qual">Resolution: high</button><button id="shad">Shadows: on</button><button data-go="lobby">Done</button></section>
+<section id="settings" hidden><h2>Settings</h2><button id="snd">Sound: on</button><button id="gfx">PBR: on</button><button id="qual">Resolution: high</button><button id="fxb">Effects: on</button><button id="shad">Shadows: on</button><button data-go="lobby">Done</button></section>
 <section id="controls" hidden><h2>Controls</h2><p>Gas drives, Brake also reverses, Nitro boosts.<br>Drift: hold Brake and steer at speed.<br>Keyboard: arrows or WASD, Space for nitro, R to respawn.</p><button id="swap">Steering: left side</button><button id="bsize">Button size: normal</button><button data-go="lobby">Done</button></section>
 <section id="paused" hidden><h2>Paused</h2><button id="resume" class="big">Resume</button><button id="quit">Quit to menu</button></section>
 </div>
@@ -173,6 +173,21 @@ function save(){try{localStorage.setItem('car',carI);localStorage.setItem('paint
 function paint(){if(!model)return;model.traverse(o=>{if(!o.isMesh||!o.userData.pbr||!/^Paint_/.test(o.userData.pbr.name))return;for(const m of[o.userData.pbr,o.userData.basic]){if(!m.userData.own)m.userData.own=m.color.getHex();m.color.setHex(PAINTS[paintI]??m.userData.own)}})}
 function choose(){[...$('pick').children].forEach((b,i)=>b.classList.toggle('on',i==carI));[...$('paint').children].forEach((b,i)=>b.classList.toggle('on',i==paintI));$('gbtn').textContent='Garage: '+NAMES[carI]}
 PAINTS.forEach((c,i)=>{const b=document.createElement('button');b.setAttribute('aria-label',c===null?'Original paint':'Paint '+i);b.style.background=c===null?'conic-gradient(#999,#334,#999)':'#'+c.toString(16).padStart(6,'0');b.onclick=()=>{paintI=i;paint();choose();save()};$('paint').append(b)});
+let fxOn=true;$('fxb').onclick=e=>{fxOn=!fxOn;e.target.textContent='Effects: '+(fxOn?'on':'off')};
+// bloom, colour grade, vignette and speed blur
+const fxCam=new T.OrthographicCamera(-1,1,1,-1,0,1),fxScene=new T.Scene(),quad=new T.Mesh(new T.PlaneGeometry(2,2));fxScene.add(quad);quad.frustumCulled=false;
+const sceneRT=ren.capabilities.isWebGL2?new T.WebGLMultisampleRenderTarget(2,2):new T.WebGLRenderTarget(2,2),glowRT=new T.WebGLRenderTarget(2,2,{depthBuffer:false}),dim=new T.Vector2();
+const pass=(uniforms,frag)=>new T.ShaderMaterial({uniforms,depthTest:false,depthWrite:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 u;uniform sampler2D map;'+frag});
+const bright=pass({map:{value:sceneRT.texture},px:{value:new T.Vector2()}},'uniform vec2 px;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(mod(float(i),2.),floor(float(i)/2.))*2.-1.;vec3 s=texture2D(map,u+o*px).rgb;c+=s*smoothstep(.74,.97,dot(s,vec3(.299,.587,.114)));}gl_FragColor=vec4(c*.25,1.);}');
+const grade=pass({map:{value:sceneRT.texture},glow:{value:glowRT.texture},px:{value:new T.Vector2()},rush:{value:0}},
+ 'uniform sampler2D glow;uniform vec2 px;uniform float rush;void main(){vec2 d=u-.5;float e=dot(d,d);vec3 c=texture2D(map,u).rgb;if(rush>0.){for(int i=1;i<5;i++)c+=texture2D(map,u-d*float(i)*rush*e*.09).rgb;c/=5.;}'+
+ 'vec3 b=vec3(0.);for(int i=0;i<8;i++){float a=float(i)*.785;vec2 o=vec2(cos(a),sin(a))*px;b+=texture2D(glow,u+o*2.).rgb+texture2D(glow,u+o*5.).rgb;}c+=b*.028;'+
+ 'float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.18);c=(c-.5)*1.07+.5;c*=1.-e*.45;gl_FragColor=vec4(c,1.);}');
+function drawFrame(){if(!fxOn){ren.setRenderTarget(null);ren.render(scene,cam);return}
+ ren.getDrawingBufferSize(dim);const w=dim.x,h2=dim.y,qw=Math.max(1,w>>2),qh=Math.max(1,h2>>2);
+ if(sceneRT.width!=w||sceneRT.height!=h2){sceneRT.setSize(w,h2);glowRT.setSize(qw,qh);bright.uniforms.px.value.set(1/w,1/h2);grade.uniforms.px.value.set(1/qw,1/qh)}
+ ren.setRenderTarget(sceneRT);ren.render(scene,cam);quad.material=bright;ren.setRenderTarget(glowRT);ren.render(fxScene,fxCam);
+ grade.uniforms.rush.value=run?Math.max(0,Math.min(1,(v-.55)*3)):0;quad.material=grade;ren.setRenderTarget(null);ren.render(fxScene,fxCam)}
 let muted=false,maxPR=1.4,screenName='title';
 function show(n){screenName=n;for(const e of $('menu').children)e.hidden=e.id!=n;document.body.classList.toggle('inrace',n==''||n=='paused');showroom.visible=n=='garage';sky.visible=n!='garage';if(n=='garage')cam.setViewOffset(innerWidth,innerHeight,Math.min(160,innerWidth*.21),0,innerWidth,innerHeight);else cam.clearViewOffset()}
 function racing(on){run=on;for(const i of['rs','pause'])$(i).style.display=on?'block':'none';for(const k in K)K[k]=0}
@@ -345,7 +360,7 @@ function frame(now){requestAnimationFrame(frame);const raw=Math.min(100,now-last
  $('spd').textContent=Math.round(Math.abs(v)*216);$('fill').style.width=nitro*100+'%';$('sc').textContent=score;
  $('info').textContent=Math.ceil(Math.max(0,time))+' s, '+Math.max(0,Math.round(END+z))+' m to go';
  if(--popT<0)$('pop').textContent='';
- ren.render(scene,cam);fpsT+=raw;if(++fpsN==60){const ms=fpsT/60,r=ren.getPixelRatio(),n=ms>22?Math.max(.75,r-.15):ms<17.5?Math.min(Math.min(devicePixelRatio,maxPR),r+.05):r;if(n!=r){ren.setPixelRatio(n);size()}fpsT=fpsN=0}}
+ drawFrame();fpsT+=raw;if(++fpsN==60){const ms=fpsT/60,r=ren.getPixelRatio(),n=ms>22?Math.max(.75,r-.15):ms<17.5?Math.min(Math.min(devicePixelRatio,maxPR),r+.05):r;if(n!=r){ren.setPixelRatio(n);size()}fpsT=fpsN=0}}
 requestAnimationFrame(frame);
 </script>
 </body>
