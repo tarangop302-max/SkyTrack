@@ -19,16 +19,23 @@ button{position:fixed;width:74px;height:74px;border-radius:50%;border:2px solid 
 #L{left:14px}#R{left:100px}#G{right:14px;border-color:#6dff8a}#N{right:14px;border-color:#4ee6ff}#B{right:100px}
 #L,#R,#G,#B{bottom:calc(18px + env(safe-area-inset-bottom))}#N{bottom:calc(104px + env(safe-area-inset-bottom))}
 #go{inset:0;width:100%;height:100%;border:0;border-radius:0;background:#141a44b3;padding:24px;font-size:22px;z-index:2}
-#pick{position:fixed;z-index:3;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px}#pick button{position:static;width:auto;height:48px;border-radius:24px;padding:0 18px}
 #menu{position:fixed;inset:0;z-index:3;pointer-events:none}
 #menu section{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px env(safe-area-inset-right) 12px env(safe-area-inset-left);background:#0d1230d9;pointer-events:auto;overflow:auto}
-#menu section[hidden]{display:none}#menu #lobby{background:linear-gradient(#0d1230cc,#0000 30%,#0000 60%,#0d1230e6);justify-content:flex-start}
-#menu h1{font-size:52px;margin:0}#menu h2{margin:0;font-size:32px}#menu p{text-align:center;margin:0}.grow{flex:1}.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#menu section[hidden]{display:none}#menu h1{font-size:52px;margin:0}#menu h2{margin:0;font-size:32px}#menu p{text-align:center;margin:0}.grow{flex:1}.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #menu button,#pause,#rs,#anyway{position:static;width:auto;height:auto;min-height:40px;border-radius:24px;padding:6px 20px}
 #menu button.big{background:#ff7a3d;border-color:#ffd35a;font-size:28px;padding:8px 44px}#menu button.on{background:#4ee6ff;color:#10163a}
 #rs,#pause{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%}#rs{transform:translateX(-105%)}#pause{transform:translateX(5%)}
 #turn{display:none;position:fixed;inset:0;z-index:9;background:#0d1230;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center}
 @media (orientation:portrait) and (pointer:coarse){#turn{display:flex}}
+body:not(.inrace) .h,body:not(.inrace) #L,body:not(.inrace) #R,body:not(.inrace) #G,body:not(.inrace) #B,body:not(.inrace) #N{visibility:hidden}
+#menu #lobby{background:#0d1230;justify-content:space-between;align-items:stretch;padding:12px max(20px,env(safe-area-inset-right)) 14px max(20px,env(safe-area-inset-left))}
+#lobby header,#lobby footer{display:flex;align-items:center;gap:12px}#lobby header img{height:56px}
+#levels{display:flex;gap:16px;justify-content:center;height:46vh;max-height:240px}
+#menu #levels .card{flex:1;max-width:280px;height:100%;border-radius:18px;border:4px solid #4a568f;background:#17204a;display:flex;flex-direction:column;justify-content:space-between;text-align:left;padding:14px 18px;font-size:32px;line-height:1.05}
+#menu #levels .open{border-color:#ffd35a;background:linear-gradient(160deg,#ff9a3d,#d92b2b)}#levels small{font-size:18px}
+#menu #garage{background:none;align-items:flex-end;padding:0}#gpanel{width:min(320px,42vw);height:100%;box-sizing:border-box;overflow:auto;background:#0d1230ee;display:flex;flex-direction:column;align-items:center;gap:9px;padding:12px}
+#gpanel #pick{gap:6px}#menu #pick button{padding:4px 12px}#menu #paint button{width:40px;height:40px;min-height:0;padding:0;border-radius:50%}#menu #paint button.on,#menu #pick button.on{outline:3px solid #fff}
+#menu #title{background:#0d1230}
 </style>
 </head>
 <body>
@@ -39,9 +46,12 @@ button{position:fixed;width:74px;height:74px;border-radius:50%;border:2px solid 
 <button id="go" style="display:none"><b>Race over</b><br><span id="msg"></span><br><br>Tap to return to the menu</button>
 <div id="menu">
 <section id="title"><h1>SkyTrack Takedown</h1><button id="play" class="big">Play</button><small>Car models by vinish.dev, CC BY 4.0, lighting adjusted. vinish.dev/free-3d-models</small></section>
-<section id="lobby" hidden><h2>Choose your car</h2><span id="load">Loading car...</span><div class="grow"></div>
-<div id="pick" class="row"><button>Sport</button><button>Executive</button><button>Limousine</button></div>
-<div class="row"><button data-go="title">Back</button><button data-go="settings">Settings</button><button data-go="controls">Controls</button><button id="start" class="big">Start race</button></div></section>
+<section id="lobby" hidden>
+<header><img src="logo.png" alt="" onerror="this.remove()"><h2>Select level</h2><span class="grow"></span><button data-go="controls">Controls</button><button data-go="settings">Settings</button></header>
+<div id="levels"><button class="card open"><small>Level 1</small><span>Sky Track<br><small>2700 m stunt run</small></span></button><button class="card" disabled><small>Level 2</small><span>Coming soon<br><small>Locked</small></span></button><button class="card" disabled><small>Level 3</small><span>Coming soon<br><small>Locked</small></span></button></div>
+<footer><button data-go="title">Back</button><button data-go="garage" id="gbtn">Garage</button><span class="grow"></span><button id="start" class="big">PLAY</button></footer></section>
+<section id="garage" hidden><div id="gpanel"><h2>Garage</h2><span id="load">Loading car...</span>
+<div id="pick" class="row"><button>Sport</button><button>Executive</button><button>Limousine</button></div><span>Paint color</span><div id="paint" class="row"></div><button data-go="lobby" class="big">Done</button></div></section>
 <section id="settings" hidden><h2>Settings</h2><button id="snd">Sound: on</button><button id="gfx">PBR: on</button><button id="qual">Resolution: high</button><button id="shad">Shadows: on</button><button data-go="lobby">Done</button></section>
 <section id="controls" hidden><h2>Controls</h2><p>Gas drives, Brake also reverses, Nitro boosts.<br>Drift: hold Brake and steer at speed.<br>Keyboard: arrows or WASD, Space for nitro, R to respawn.</p><button id="swap">Steering: left side</button><button id="bsize">Button size: normal</button><button data-go="lobby">Done</button></section>
 <section id="paused" hidden><h2>Paused</h2><button id="resume" class="big">Resume</button><button id="quit">Quit to menu</button></section>
@@ -118,7 +128,7 @@ async function pick(i){const id=++loading;ready=false;$('load').textContent='Loa
  new T.GLTFLoader().parse(buf,'',g=>{if(id!=loading)return;if(model)car.remove(model);model=g.scene;model.rotation.y=Math.PI;wheels.length=0;
   const done=new Map();model.traverse(o=>{if(o.isMesh){o.castShadow=true;const m=o.material;if(!done.has(m)){const basic=new T.MeshPhongMaterial({color:m.color.clone().convertLinearToSRGB(),map:m.map,transparent:m.transparent,opacity:m.opacity,side:m.side,emissive:m.emissive,emissiveMap:m.emissiveMap,shininess:m.roughness<.35?110:18,specular:m.roughness<.35?0xaaaaaa:0x222222});m.color.convertLinearToSRGB();done.set(m,{basic,pbr:m})}o.userData=done.get(m);o.material=pbr?o.userData.pbr:o.userData.basic}
    if(o.name.startsWith('Wheel_')){const r=o.position.x<0;o.quaternion.identity();o.rotation.order='YXZ';o.rotation.y=r?Math.PI:0;o.userData.s=r?1:-1;wheels.push(o)}});
-  car.add(model);ready=true;$('load').textContent=NAMES[i]+' ready'},e=>$('load').textContent='Could not load this car')}
+  car.add(model);paint();ready=true;$('load').textContent=NAMES[i]+' ready'},e=>$('load').textContent='Could not load this car')}
  catch(e){$('load').textContent='Could not load this car'}}
 const flame=mesh(new T.ConeGeometry(.28,1.8,12),new T.MeshBasicMaterial({color:0x7ff0ff}),0,.55,3.2,car);flame.rotation.x=Math.PI/2;
 
@@ -153,16 +163,26 @@ let ready=false,st=0,camA=0,fov=78,run=false,x,y,z,vy,v,yaw,dir,nitro,score,comb
 function respawn(){roll=0;kx=0;glassSegs.forEach(g=>{g.visible=true;g.userData.t=0;g.position.y=0});z=cp;x=cx(z);y=vy=0;v=0;st=0;yaw=dir=camA=Math.atan((cx(z+1)-cx(z-1))/2)}
 function reset(){cp=0;respawn();nitro=1;score=combo=ct=0;time=240;phase=-1;over=false}
 function say(s){$('pop').textContent=s;popT=70}
+const showroom=new T.Group();showroom.position.y=300;showroom.visible=false;scene.add(showroom);
+mesh(new T.CylinderGeometry(5,5.4,.3,64),mat(0x1c2348,.7,.3),0,-.16,0,showroom).receiveShadow=true;
+mesh(new T.TorusGeometry(5,.07,8,80),cyan,0,0,0,showroom).rotation.x=Math.PI/2;
+scene.background=new T.Color(0x090c1f);
+const PAINTS=[null,0xd0141c,0x1456d8,0xf2b90f,0x18a457,0xee6a12,0x7b2fd0,0xeeeeee,0x14161c];
+let carI=0,paintI=0;try{carI=+localStorage.getItem('car')||0;paintI=+localStorage.getItem('paint')||0}catch(e){}
+function save(){try{localStorage.setItem('car',carI);localStorage.setItem('paint',paintI)}catch(e){}}
+function paint(){if(!model)return;model.traverse(o=>{if(!o.isMesh||!o.userData.pbr||!/^Paint_/.test(o.userData.pbr.name))return;for(const m of[o.userData.pbr,o.userData.basic]){if(!m.userData.own)m.userData.own=m.color.getHex();m.color.setHex(PAINTS[paintI]??m.userData.own)}})}
+function choose(){[...$('pick').children].forEach((b,i)=>b.classList.toggle('on',i==carI));[...$('paint').children].forEach((b,i)=>b.classList.toggle('on',i==paintI));$('gbtn').textContent='Garage: '+NAMES[carI]}
+PAINTS.forEach((c,i)=>{const b=document.createElement('button');b.setAttribute('aria-label',c===null?'Original paint':'Paint '+i);b.style.background=c===null?'conic-gradient(#999,#334,#999)':'#'+c.toString(16).padStart(6,'0');b.onclick=()=>{paintI=i;paint();choose();save()};$('paint').append(b)});
 let muted=false,maxPR=1.4,screenName='title';
-function show(n){screenName=n;for(const e of $('menu').children)e.hidden=e.id!=n}
+function show(n){screenName=n;for(const e of $('menu').children)e.hidden=e.id!=n;document.body.classList.toggle('inrace',n==''||n=='paused');showroom.visible=n=='garage';sky.visible=n!='garage';if(n=='garage')cam.setViewOffset(innerWidth,innerHeight,Math.min(160,innerWidth*.21),0,innerWidth,innerHeight);else cam.clearViewOffset()}
 function racing(on){run=on;for(const i of['rs','pause'])$(i).style.display=on?'block':'none';for(const k in K)K[k]=0}
-$('go').onclick=()=>location.reload();
+$('go').onclick=toLobby;
 $('play').onclick=()=>{const f=document.documentElement.requestFullscreen;if(f)f.call(document.documentElement).then(()=>screen.orientation.lock('landscape')).catch(()=>{});show('lobby')};
 for(const e of document.querySelectorAll('[data-go]'))e.onclick=()=>show(e.dataset.go);
 const begin=()=>{if(!ready)return;show('');racing(true);sound();if(muted)ac.suspend()};
 $('start').onclick=$('resume').onclick=begin;
 $('pause').onclick=()=>{racing(false);if(ac)ac.suspend();show('paused')};
-$('quit').onclick=()=>location.reload();
+const toLobby=()=>{try{sessionStorage.setItem('toLobby','1')}catch(e){}location.reload()};$('quit').onclick=toLobby;
 $('anyway').onclick=()=>$('turn').remove();
 $('snd').onclick=e=>{muted=!muted;e.target.textContent='Sound: '+(muted?'off':'on')};
 $('qual').onclick=e=>{maxPR=maxPR>1?1:1.4;ren.setPixelRatio(Math.min(devicePixelRatio,maxPR));size();e.target.textContent='Resolution: '+(maxPR>1?'high':'low')};
@@ -305,7 +325,7 @@ function step(){
  if(--ct<0)combo=0;
  if(-z>END)end('Finished!');else if(time<=0)end('Out of time.')
 }
-reset();[...$('pick').children].forEach((b,i)=>b.onclick=()=>{pick(i);[...$('pick').children].forEach(o=>o.classList.toggle('on',o==b))});pick(0);$('pick').children[0].classList.add('on');$('rs').onclick=()=>{if(run)respawn()};$('gfx').onclick=()=>{pbr=!pbr;$('gfx').textContent='PBR: '+(pbr?'on':'off');shade()};
+reset();[...$('pick').children].forEach((b,i)=>b.onclick=()=>{carI=i;pick(i);choose();save()});pick(carI);choose();try{if(sessionStorage.getItem('toLobby')){sessionStorage.removeItem('toLobby');show('lobby')}}catch(e){}$('rs').onclick=()=>{if(run)respawn()};$('gfx').onclick=()=>{pbr=!pbr;$('gfx').textContent='PBR: '+(pbr?'on':'off');shade()};
 let rl=0,last=0,acc=0,fpsT=0,fpsN=0;
 function frame(now){requestAnimationFrame(frame);const raw=Math.min(100,now-last),dt=Math.min(.05,(now-last)/1000||0);last=now;slowT-=dt;ts+=((slowT>0?.4:1)-ts)*.12;acc+=dt*ts;
  while(acc>=1/60){acc-=1/60;if(run){px=x;py=y;pz=z;step()}}
@@ -320,8 +340,8 @@ function frame(now){requestAnimationFrame(frame);const raw=Math.min(100,now-last
  camA+=(dir-camA)*.09;side+=((air||h(z)>0?.45:0)-side)*.06;const a=camA+side,back=8.5+side*1.5,ahead=9*(1-side);
  cam.position.set(X+Math.sin(a)*back+rnd(shake),Math.max(Y,-3)+3.8-side*1.4+rnd(shake),Z+Math.cos(a)*back);
  cam.lookAt(X-Math.sin(camA)*ahead,Math.max(Y,-6)+1.2,Z-Math.cos(camA)*ahead);fov+=((cam.aspect<1?76:60)+Math.max(0,v-.7)*24-fov)*.08;cam.fov=fov;cam.updateProjectionMatrix();shake*=.9;
- if(screenName=='lobby'){const q=now*.0004;cam.position.set(X+Math.sin(q)*8,Y+2.6,Z+Math.cos(q)*8);cam.lookAt(X,Y+.7,Z)}
- sun.position.set(x-20,35,z-30);sun.target.position.set(x,0,z);sky.position.copy(cam.position);
+ if(screenName=='garage'){const q=now*.0003;car.position.set(0,300,0);car.rotation.set(0,0,0);cam.position.set(Math.sin(q)*7.5,302.6,Math.cos(q)*7.5);cam.lookAt(0,300.7,0)}
+ if(screenName=='garage'){sun.position.set(-8,315,6);sun.target.position.set(0,300,0)}else{sun.position.set(x-20,35,z-30);sun.target.position.set(x,0,z)}sky.position.copy(cam.position);
  $('spd').textContent=Math.round(Math.abs(v)*216);$('fill').style.width=nitro*100+'%';$('sc').textContent=score;
  $('info').textContent=Math.ceil(Math.max(0,time))+' s, '+Math.max(0,Math.round(END+z))+' m to go';
  if(--popT<0)$('pop').textContent='';
